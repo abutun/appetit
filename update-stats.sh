@@ -14,6 +14,10 @@ cp "$JSON_FILE" "$tmp"
 len=$(jq '.apps | length' "$tmp")
 
 for ((i = 0; i < len; i++)); do
+  # Closed-source products have a catalog URL for upstream schema compatibility only.
+  if [[ $(jq -r ".apps[$i].sourceAvailable" "$tmp") == false ]]; then
+    continue
+  fi
   github=$(jq -r ".apps[$i].github" "$tmp")
   repo=${github#https://github.com/}
   name=$(jq -r ".apps[$i].name" "$tmp")

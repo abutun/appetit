@@ -84,11 +84,20 @@
     return parts.length ? ` style="${parts.join(";")}"` : "";
   }
 
+  // Keep catalog-hosted artwork portable in local previews and Pages deployments.
+  function iconUrl(app) {
+    return app.icon.replace(/^https:\/\/apps\.ahmet\.sh\/icons\//, "icons/");
+  }
+
+  function hasSource(app) {
+    return app.sourceAvailable !== false && Boolean(app.github);
+  }
+
   function renderIcon(app) {
     if (app.icon) {
       const imgSt = iconStyle(app);
       const st = imgSt ? ` style="${imgSt}"` : "";
-      return `<img src="${app.icon}" alt="${app.name}"${st} onerror="this.parentElement.innerHTML='${app.iconEmoji || "📦"}'">`;
+      return `<img src="${iconUrl(app)}" alt="${app.name}"${st} onerror="this.parentElement.innerHTML='${app.iconEmoji || "📦"}'">`;
     }
     return app.iconEmoji || "📦";
   }
@@ -98,7 +107,7 @@
   }
 
   function isPaidApp(app) {
-    return app.price && app.price !== "Free" && app.price !== "free";
+    return Boolean(app.price && !["free", "free download", "free to browse", "see website"].includes(app.price.toLowerCase()));
   }
 
   function getBuyUrl(app) {
@@ -120,7 +129,7 @@
           <div class="app-subtitle">${app.subtitle}</div>
           <div class="app-meta">
             <span class="app-meta-tag">${app.platform}</span>
-            ${app.stars ? starBadge(app.stars) : ""}
+            ${hasSource(app) && app.stars ? starBadge(app.stars) : ""}
           </div>
         </div>
         <button class="get-btn${isPaidApp(app) ? " buy-btn" : ""}" data-action="get" data-app="${app.id}">${getButtonLabel(app)}</button>
@@ -139,7 +148,7 @@
         <div class="card-image">
           <div class="card-image-bg" style="background:linear-gradient(135deg, ${g[0]}, ${g[1]}, ${g[2]})">
             ${screenshotImg}
-            <div class="card-icon-fallback">${app.icon ? `<img src="${app.icon}" style="width:80px;height:80px;border-radius:18px;${iconStyle(app)}" onerror="this.outerHTML='📦'">` : (app.iconEmoji || "📦")}</div>
+            <div class="card-icon-fallback">${app.icon ? `<img src="${iconUrl(app)}" alt="${app.name}" style="width:80px;height:80px;border-radius:18px;${iconStyle(app)}" onerror="this.outerHTML='📦'">` : (app.iconEmoji || "📦")}</div>
           </div>
         </div>
         <div class="card-body">
@@ -190,8 +199,8 @@
     html += `<a href="https://ahmet.sh" target="_blank" rel="noopener" class="nav-item nav-external-link">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg></span>ahmet.sh
     </a>`;
-    html += `<a href="https://cosmicmeta.ai" target="_blank" rel="noopener" class="nav-item nav-external-link">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l1.09 3.26L16 6l-2.18 1.74L14.54 11 12 9.27 9.46 11l.72-3.26L8 6l2.91-.74L12 2z"/><path d="M5 16l.55 1.63L7.18 18l-1.09.87.36 1.63L5 19.64 3.55 20.5l.36-1.63L2.82 18l1.63-.37L5 16z"/><path d="M19 16l.55 1.63L21.18 18l-1.09.87.36 1.63L19 19.64l-1.45.86.36-1.63L16.82 18l1.63-.37L19 16z"/></svg></span>cosmicmeta.ai
+    html += `<a href="https://thecosmicmeta.com/" target="_blank" rel="noopener" class="nav-item nav-external-link">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l1.09 3.26L16 6l-2.18 1.74L14.54 11 12 9.27 9.46 11l.72-3.26L8 6l2.91-.74L12 2z"/><path d="M5 16l.55 1.63L7.18 18l-1.09.87.36 1.63L5 19.64 3.55 20.5l.36-1.63L2.82 18l1.63-.37L5 16z"/><path d="M19 16l.55 1.63L21.18 18l-1.09.87.36 1.63L19 19.64l-1.45.86.36-1.63L16.82 18l1.63-.37L19 16z"/></svg></span>thecosmicmeta.com
     </a>`;
     html += `<a href="https://u2m.io" target="_blank" rel="noopener" class="nav-item nav-external-link">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>u2m.io
@@ -303,6 +312,10 @@
           ${gameApps.map((a) => appRow(a)).join("")}
         </div>
       </div>` : ""}
+      <div class="section">
+        <div class="section-header"><h2>All Apps &amp; Projects (${apps.length})</h2></div>
+        <div class="app-list">${apps.map((a) => appRow(a)).join("")}</div>
+      </div>
     `;
 
     return html;
@@ -351,16 +364,16 @@
               <button class="app-detail-get-btn${isPaidApp(app) ? " buy-btn" : ""}" data-action="get" data-app="${app.id}">
                 ${getButtonLabel(app)}
               </button>
-              <a href="${app.github}" target="_blank" rel="noopener" class="github-link">
+              ${hasSource(app) ? `<a href="${app.github}" target="_blank" rel="noopener" class="github-link">
                 ${icons.github} View on GitHub
-              </a>
+              </a>` : ""}
             </div>
           </div>
         </div>
 
         <div class="app-detail-stats">
-          ${app.stars !== undefined ? `<div class="stat"><div class="stat-value">${formatNumber(app.stars)}</div><div class="stat-label">Stars</div></div>` : ""}
-          ${app.forks !== undefined ? `<div class="stat"><div class="stat-value">${formatNumber(app.forks)}</div><div class="stat-label">Forks</div></div>` : ""}
+          ${hasSource(app) && app.stars !== undefined ? `<div class="stat"><div class="stat-value">${formatNumber(app.stars)}</div><div class="stat-label">Stars</div></div>` : ""}
+          ${hasSource(app) && app.forks !== undefined ? `<div class="stat"><div class="stat-value">${formatNumber(app.forks)}</div><div class="stat-label">Forks</div></div>` : ""}
           <div class="stat"><div class="stat-value">${app.price}</div><div class="stat-label">Price</div></div>
           <div class="stat"><div class="stat-value">${app.platform}</div><div class="stat-label">Platform</div></div>
           <div class="stat"><div class="stat-value">${app.language}</div><div class="stat-label">Language</div></div>
@@ -418,10 +431,10 @@
               <span class="info-label">Developer</span>
               <span class="info-value">${app.developer || data.store.developer}</span>
             </div>
-            <div class="info-item">
+            ${app.requirements ? `<div class="info-item">
               <span class="info-label">Compatibility</span>
               <span class="info-value">${app.requirements}</span>
-            </div>
+            </div>` : ""}
             <div class="info-item">
               <span class="info-label">Language</span>
               <span class="info-value">${app.language}</span>
@@ -430,10 +443,10 @@
               <span class="info-label">Price</span>
               <span class="info-value">${app.price}</span>
             </div>
-            <div class="info-item">
+            ${hasSource(app) ? `<div class="info-item">
               <span class="info-label">Source Code</span>
               <span class="info-value"><a href="${app.github}" target="_blank" rel="noopener">${app.github.replace("https://github.com/", "")}</a></span>
-            </div>
+            </div>` : ""}
             ${app.homepage ? `
             <div class="info-item">
               <span class="info-label">Website</span>
@@ -664,7 +677,7 @@
           showBrewModal(app);
         } else if (app.homepage) {
           window.open(app.homepage, "_blank");
-        } else {
+        } else if (hasSource(app)) {
           window.open(app.github, "_blank");
         }
       });
