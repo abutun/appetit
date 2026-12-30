@@ -125,7 +125,7 @@
       <div class="app-row" data-app="${app.id}">
         <div class="app-icon"${iconContainerStyle(app)}>${renderIcon(app)}</div>
         <div class="app-info">
-          <div class="app-name">${app.name}</div>
+          <a class="app-name detail-link" href="${buildHash(currentView, app.id)}">${app.name}</a>
           <div class="app-subtitle">${app.subtitle}</div>
           <div class="app-meta">
             <span class="app-meta-tag">${app.platform}</span>
@@ -153,7 +153,7 @@
         </div>
         <div class="card-body">
           <div class="card-label">${app.platform === "macOS" ? "macOS APP" : app.platform === "Web" ? "WEB APP" : "TOOL"}</div>
-          <div class="card-title">${app.name}</div>
+          <a class="card-title detail-link" href="${buildHash(currentView, app.id)}">${app.name}</a>
           <div class="card-subtitle">${app.subtitle}</div>
         </div>
       </div>`;
@@ -168,9 +168,9 @@
 
     let html = "";
     items.forEach((item) => {
-      html += `<div class="nav-item${currentView === item.id ? " active" : ""}" data-view="${item.id}">
+      html += `<button type="button" class="nav-item${currentView === item.id ? " active" : ""}" data-view="${item.id}" aria-current="${currentView === item.id ? "page" : "false"}">
         <span class="nav-icon">${item.icon}</span>${item.name}
-      </div>`;
+      </button>`;
     });
 
     html += `<div class="nav-separator"></div>`;
@@ -186,15 +186,15 @@
 
     categoriesWithApps.forEach((cat) => {
       const icon = icons[cat.id] || icons.folder;
-      html += `<div class="nav-item${currentView === cat.id ? " active" : ""}" data-view="${cat.id}">
+      html += `<button type="button" class="nav-item${currentView === cat.id ? " active" : ""}" data-view="${cat.id}" aria-current="${currentView === cat.id ? "page" : "false"}">
         <span class="nav-icon">${icon}</span>${cat.name}
-      </div>`;
+      </button>`;
     });
 
     html += `<div class="nav-separator"></div>`;
-    html += `<div class="nav-item" data-view="github">
+    html += `<button type="button" class="nav-item" data-view="github">
       <span class="nav-icon">${icons.github}</span>GitHub
-    </div>`;
+    </button>`;
     html += `<div class="nav-separator"></div>`;
     html += `<a href="https://ahmet.sh" target="_blank" rel="noopener" class="nav-item nav-external-link">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg></span>ahmet.sh
@@ -221,7 +221,7 @@
           <div class="featured-app-row">
             <div class="featured-app-icon"${iconContainerStyle(app)}>${renderIcon(app)}</div>
             <div class="featured-app-info">
-              <div class="featured-app-name">${app.name}</div>
+              <a class="featured-app-name detail-link" href="${buildHash(currentView, app.id)}">${app.name}</a>
               <div class="featured-app-sub">${app.subtitle}</div>
             </div>
             <button class="featured-get-btn${isPaidApp(app) ? " buy-btn" : ""}" data-action="get" data-app="${app.id}">${getButtonLabel(app)}</button>
@@ -240,11 +240,12 @@
     const gameApps = apps.filter((a) => a.category.includes("games"));
 
     const dots = featuredList.length > 1
-      ? `<div class="carousel-dots">${featuredList.map((_, i) => `<button class="carousel-dot${i === 0 ? " active" : ""}" data-slide="${i}"></button>`).join("")}</div>`
+      ? `<div class="carousel-dots">${featuredList.map((_, i) => `<button class="carousel-dot${i === 0 ? " active" : ""}" data-slide="${i}" type="button" aria-label="Show featured app ${i + 1}" aria-pressed="${i === 0}"></button>`).join("")}<button class="carousel-toggle" type="button">Pause</button></div>`
       : "";
 
     let html = `
-      <div class="carousel">
+      <h1 class="sr-only">Discover apps and projects</h1>
+      <div class="carousel" role="region" aria-label="Featured apps">
         <div class="carousel-track">
           ${featuredList.map((f) => renderFeaturedBanner(f)).join("")}
         </div>
@@ -350,15 +351,15 @@
 
     return `
       <div class="app-detail">
-        <div class="back-btn" data-action="back">
+        <button type="button" class="back-btn" data-action="back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
           Back
-        </div>
+        </button>
 
         <div class="app-detail-header">
           <div class="app-detail-icon"${iconContainerStyle(app)}>${renderIcon(app)}</div>
           <div class="app-detail-title-area">
-            <div class="app-detail-title">${app.name}</div>
+            <h1 class="app-detail-title">${app.name}</h1>
             <div class="app-detail-subtitle">${app.subtitle}</div>
             <div class="app-detail-actions">
               <button class="app-detail-get-btn${isPaidApp(app) ? " buy-btn" : ""}" data-action="get" data-app="${app.id}">
@@ -541,6 +542,7 @@
     if (suppressHash) return;
     const { view, appId } = parseHash();
     navigate(view || "discover", appId || null, true);
+    $("#contentScroll").focus();
   }
 
   // Modal
@@ -550,11 +552,11 @@
     const command = app.brew || app.installCommand;
 
     modal.innerHTML = `
-      <button class="modal-close" data-action="close-modal">
+      <button class="modal-close" data-action="close-modal" aria-label="Close dialog">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div class="modal-icon"${iconContainerStyle(app)}>${renderIcon(app)}</div>
-      <h3>Install ${app.name}</h3>
+      <h3 id="modalTitle">Install ${app.name}</h3>
       <p>${app.brew ? "Install via Homebrew with a single command. Make sure you have Homebrew installed on your Mac." : "Run this command to get started."}</p>
       <div class="modal-brew-command" data-copy="${command}">
         <span class="prompt">$</span>
@@ -577,7 +579,9 @@
     `;
 
     overlay.style.display = "flex";
-    requestAnimationFrame(() => overlay.classList.add("visible"));
+    modalReturnFocus = document.activeElement;
+    $(".app-store").inert = true;
+    requestAnimationFrame(() => { overlay.classList.add("visible"); $(".modal-close", modal).focus(); });
 
     overlay.onclick = (e) => {
       if (e.target === overlay || e.target.closest("[data-action='close-modal']")) {
@@ -602,11 +606,11 @@
     const storeName = (data.store && data.store.name) || "This store";
 
     modal.innerHTML = `
-      <button class="modal-close" data-action="close-modal">
+      <button class="modal-close" data-action="close-modal" aria-label="Close dialog">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div class="modal-icon"${iconContainerStyle(app)}>${renderIcon(app)}</div>
-      <h3>${app.name}</h3>
+      <h3 id="modalTitle">${app.name}</h3>
       <div class="buy-modal-price">${app.price}</div>
       <p>This is a paid app. You will be redirected to the developer's page to complete your purchase.</p>
       <div class="buy-modal-link">
@@ -622,7 +626,9 @@
     `;
 
     overlay.style.display = "flex";
-    requestAnimationFrame(() => overlay.classList.add("visible"));
+    modalReturnFocus = document.activeElement;
+    $(".app-store").inert = true;
+    requestAnimationFrame(() => { overlay.classList.add("visible"); $(".modal-close", modal).focus(); });
 
     overlay.onclick = (e) => {
       if (e.target === overlay || e.target.closest("[data-action='close-modal']")) {
@@ -631,9 +637,14 @@
     };
   }
 
+  let modalReturnFocus;
+
   function closeModal() {
     const overlay = $("#modalOverlay");
+    if (!overlay.classList.contains("visible")) return;
     overlay.classList.remove("visible");
+    $(".app-store").inert = false;
+    modalReturnFocus?.focus();
     setTimeout(() => {
       overlay.style.display = "none";
     }, 300);
@@ -712,7 +723,8 @@
     function goTo(i) {
       current = ((i % slides.length) + slides.length) % slides.length;
       track.style.transform = `translateX(-${current * 100}%)`;
-      dots.forEach((d, j) => d.classList.toggle("active", j === current));
+      dots.forEach((d, j) => { d.classList.toggle("active", j === current); d.setAttribute("aria-pressed", String(j === current)); });
+      slides.forEach((s, j) => { s.inert = j !== current; s.setAttribute("aria-hidden", String(j !== current)); });
     }
 
     dots.forEach((d) => {
@@ -723,10 +735,21 @@
       });
     });
 
+    const carousel = track.closest(".carousel");
+    const toggle = $(".carousel-toggle", carousel);
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function resetAutoplay() {
+      if (!carousel.isConnected) return;
       clearInterval(carouselTimer);
-      carouselTimer = setInterval(() => goTo(current + 1), 5000);
+      toggle.textContent = paused ? "Play" : "Pause";
+      if (!paused && !carousel.matches(":hover") && !carousel.contains(document.activeElement)) carouselTimer = setInterval(() => goTo(current + 1), 5000);
     }
+    toggle.addEventListener("click", () => { paused = !paused; resetAutoplay(); });
+    carousel.addEventListener("mouseenter", resetAutoplay);
+    carousel.addEventListener("mouseleave", resetAutoplay);
+    carousel.addEventListener("focusin", resetAutoplay);
+    carousel.addEventListener("focusout", () => setTimeout(resetAutoplay, 0));
+    goTo(0);
     resetAutoplay();
 
     let touchStartX = 0;
@@ -761,11 +784,11 @@
   // Sidebar click
   function bindSidebar() {
     $("#sidebarNav").addEventListener("click", (e) => {
-      const item = e.target.closest(".nav-item");
+      const item = e.target.closest("[data-view]");
       if (!item) return;
       navigate(item.dataset.view);
-      $("#sidebar").classList.remove("open");
-      $("#sidebarOverlay").classList.remove("open");
+      setSidebarOpen(false);
+      if (item.dataset.view !== "github") $("#contentScroll").focus();
     });
   }
 
@@ -794,12 +817,26 @@
   // Keyboard shortcuts
   function bindKeyboard() {
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && $("#modalOverlay").classList.contains("visible")) {
+        const focusable = $$("button:not([disabled]), a[href], input:not([disabled])", $("#modal"));
+        const first = focusable[0], last = focusable.at(-1);
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
+      if (e.key === "Tab" && $("#sidebar").classList.contains("open")) {
+        const focusable = $$("button:not([disabled]), a[href], input:not([disabled])", $("#sidebar"));
+        const first = focusable[0], last = focusable.at(-1);
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
       if (e.key === "Escape") {
-        closeModal();
+        if ($("#modalOverlay").classList.contains("visible")) { closeModal(); return; }
+        if ($("#sidebar").classList.contains("open")) { setSidebarOpen(false, true); return; }
         if (currentApp) navigate(currentView);
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
+        if (matchMedia("(max-width: 900px)").matches) setSidebarOpen(true);
         $("#searchInput").focus();
       }
     });
@@ -824,7 +861,7 @@
     buildSidebar();
     window.addEventListener("hashchange", onHashChange);
     const initial = parseHash();
-    navigate(initial.view || "discover", initial.appId || null);
+    navigate(initial.view || "discover", initial.appId || null, true);
     bindSidebar();
     bindSearch();
     bindKeyboard();
@@ -846,6 +883,15 @@
     }
   }
 
+  function setSidebarOpen(open, restore = false) {
+    $("#sidebar").classList.toggle("open", open);
+    $("#sidebarOverlay").classList.toggle("open", open);
+    $("#mobileMenuBtn").setAttribute("aria-expanded", String(open));
+    $("#content").inert = open;
+    if (open) $("#searchInput").focus();
+    else if (restore) $("#mobileMenuBtn").focus();
+  }
+
   function bindMobileMenu() {
     const menuBtn = $("#mobileMenuBtn");
     const backBtn = $("#mobileBackBtn");
@@ -855,14 +901,14 @@
     if (!menuBtn || !sidebar || !overlay) return;
 
     menuBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("open");
-      overlay.classList.toggle("open");
+      setSidebarOpen(!sidebar.classList.contains("open"));
     });
 
     overlay.addEventListener("click", () => {
-      sidebar.classList.remove("open");
-      overlay.classList.remove("open");
+      setSidebarOpen(false, true);
     });
+    $("#sidebarCloseBtn").addEventListener("click", () => setSidebarOpen(false, true));
+    matchMedia("(max-width: 900px)").addEventListener("change", e => { if (!e.matches) setSidebarOpen(false); });
 
     backBtn.addEventListener("click", () => {
       navigate(currentView);

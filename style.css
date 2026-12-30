@@ -24,8 +24,8 @@
   --bg-sidebar: rgba(28, 28, 30, 0.85);
   --text-primary: #f5f5f7;
   --text-secondary: #86868b;
-  --text-tertiary: #6e6e73;
-  --accent: #0a84ff;
+  --text-tertiary: #a1a1a6;
+  --accent: #409cff;
   --accent-hover: #409cff;
   --border: rgba(255, 255, 255, 0.08);
   --border-light: rgba(255, 255, 255, 0.12);
@@ -59,9 +59,9 @@
   --bg-card-hover: #e8e8ed;
   --bg-sidebar: rgba(245, 245, 247, 0.9);
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #86868b;
-  --accent: #0066cc;
+  --text-secondary: #626267;
+  --text-tertiary: #65656a;
+  --accent: #0058b8;
   --accent-hover: #0077ed;
   --border: rgba(0, 0, 0, 0.08);
   --border-light: rgba(0, 0, 0, 0.12);
@@ -434,37 +434,13 @@ body {
   z-index: 5;
 }
 
-.carousel-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.35);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.carousel-dot.active {
-  background: #fff;
-  transform: scale(1.25);
-}
-
-.carousel-dot:hover {
-  background: rgba(255, 255, 255, 0.7);
-}
-
-[data-theme="light"] .carousel-dot {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="light"] .carousel-dot.active {
-  background: rgba(0, 0, 0, 0.6);
-}
-
-[data-theme="light"] .carousel-dot:hover {
-  background: rgba(0, 0, 0, 0.4);
-}
+ .carousel-dot { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; padding: 0; }
+.carousel-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.65); }
+.carousel-dot.active::before { background: #fff; transform: scale(1.25); }
+[data-theme="light"] .carousel-dot::before { background: rgba(0,0,0,.5); }
+[data-theme="light"] .carousel-dot.active::before { background: rgba(0,0,0,.85); }
+.carousel-toggle { font: inherit; font-size: 12px; font-weight: 600; min-height: 28px; padding: 2px 8px; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 6px; cursor: pointer; }
+.carousel-track .featured-banner { padding-bottom: 58px; }
 
 /* Featured Banner */
 .featured-banner {
@@ -1520,11 +1496,13 @@ body {
     left: 0;
     bottom: 0;
     z-index: 50;
+    visibility: hidden;
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   .sidebar.open {
+    visibility: visible;
     transform: translateX(0);
   }
 
@@ -1696,3 +1674,20 @@ body {
 .content-scroll > * {
   animation: fadeIn 0.3s ease both;
 }
+
+/* Native controls and content navigation retain the catalog visual language. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+button.nav-item { width: 100%; background: transparent; border: none; font-family: inherit; text-align: left; }
+button.nav-item:hover { background: var(--nav-hover); }
+button.nav-item.active { background: var(--nav-active); }
+button.back-btn { background: none; border: 0; padding: 0; font-family: inherit; }
+.detail-link { display: block; color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search-box:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav-item:focus-visible, .detail-link:focus-visible { outline-offset: -2px; }
+.mobile-menu-fab.faded:focus-visible, .mobile-back-fab.faded:focus-visible { opacity: 1; }
+@media (max-width: 900px) { button.back-btn { display: none; } }
+@media (prefers-reduced-motion: reduce) { .carousel-track, .sidebar { transition: none !important; } .content-scroll > * { animation: none; } }
+
+.sidebar-close { display: none; }
+@media (max-width: 900px) { .sidebar-close { display: block; margin: 0 0 8px auto; min-height: 28px; padding: 2px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--bg-secondary); font: inherit; cursor: pointer; } }
