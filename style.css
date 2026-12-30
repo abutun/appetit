@@ -1485,7 +1485,8 @@ body {
 }
 
 @media (max-width: 900px) {
-  .mobile-menu-fab {
+  .mobile-menu-fab,
+  .mobile-back-fab {
     display: flex;
   }
 

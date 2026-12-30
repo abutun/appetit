@@ -541,6 +541,7 @@
   function onHashChange() {
     if (suppressHash) return;
     const { view, appId } = parseHash();
+    if ((view || "discover") === currentView && (appId || null) === currentApp) return;
     navigate(view || "discover", appId || null, true);
     $("#contentScroll").focus();
   }
@@ -697,7 +698,7 @@
     $$("[data-action='back']").forEach((btn) => {
       if (btn.dataset.boundBack) return;
       btn.dataset.boundBack = "1";
-      btn.addEventListener("click", () => navigate(currentView));
+      btn.addEventListener("click", () => { navigate(currentView); $("#contentScroll").focus(); });
     });
 
     $$("[data-copy]").forEach((el) => {
@@ -832,7 +833,7 @@
       if (e.key === "Escape") {
         if ($("#modalOverlay").classList.contains("visible")) { closeModal(); return; }
         if ($("#sidebar").classList.contains("open")) { setSidebarOpen(false, true); return; }
-        if (currentApp) navigate(currentView);
+        if (currentApp) { navigate(currentView); $("#contentScroll").focus(); }
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -912,6 +913,7 @@
 
     backBtn.addEventListener("click", () => {
       navigate(currentView);
+      $("#contentScroll").focus();
     });
 
     let lastScrollY = 0;
