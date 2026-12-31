@@ -12,16 +12,17 @@
   <meta name="theme-color" content="#000000">
   <link rel="canonical" href="https://apps.ahmet.sh/">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=20261230-ui2">
+  <link rel="stylesheet" href="catalog.cbf07ec361821434.css">
 </head>
 <body>
   <div class="app-store">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
+        <div class="catalog-brand"><img class="catalog-brand-logo" src="logo.png" alt="ahmet.sh"><span><strong>Software</strong><small>Catalog</small></span></div>
         <button type="button" class="sidebar-close" id="sidebarCloseBtn" aria-label="Close menu">Close</button>
         <div class="search-box">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" placeholder="Search" id="searchInput" aria-label="Search apps and projects">
+          <input type="search" placeholder="Find an app…" id="searchInput" aria-label="Search apps and projects" maxlength="160" autocomplete="off">
         </div>
       </div>
       <nav class="sidebar-nav" id="sidebarNav" aria-label="Catalog navigation"></nav>
@@ -34,7 +35,7 @@
         <div class="sidebar-brand">
           <a href="https://ahmet.sh" target="_blank" rel="noopener" class="developer-info brand-link">
             <img src="ahmet.png" alt="ahmet.sh" class="developer-avatar brand-logo">
-            <span class="developer-name">Ahmet Bütün</span>
+            <span class="developer-name">Ahmet Bütün <small>Developer portfolio ↗</small></span>
           </a>
         </div>
       </div>
@@ -43,6 +44,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <main class="content" id="content">
+      <div class="mobile-catalog-brand"><img src="logo.png" alt="ahmet.sh"><span>Software catalog</span></div>
       <button class="mobile-menu-fab" id="mobileMenuBtn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
@@ -62,6 +64,6 @@
     <span>Copied to clipboard!</span>
   </div>
 
-  <script src="app.js?v=20261230-ui2"></script>
+  <script src="catalog.a621ee89ec6ffda4.js"></script>
 </body>
 </html>
